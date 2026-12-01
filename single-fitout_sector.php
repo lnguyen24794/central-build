@@ -32,6 +32,8 @@ while (have_posts()) :
             $label = ucfirst(strtolower(rtrim($m[1], 's')));
             $label = $label === 'Project value' ? 'Value' : $label;
             $facts[$label] = ucfirst(preg_replace('/\s*\(.*\)$/', '', $m[2]));
+        } elseif (preg_match('/^([^:]{2,40}):\s+(.+)$/', $line, $m)) {
+            $list[] = array($m[1], $m[2]); // "Highlight: detail" shows the label in bold
         } else {
             $list[] = $line;
         }
@@ -79,6 +81,9 @@ while (have_posts()) :
         $paras = array_values(array_filter(array_map('cb_ui_plain', preg_split('/\n\s*\n/', (string) $story))));
         if ($paras) {
             echo '<div class="cb-text"><p>' . implode('</p><p>', array_map('esc_html', $paras)) . '</p></div>';
+        }
+        if ($list) {
+            echo '<span class="cb-eyebrow">' . esc_html__('Project highlights', 'central-build') . '</span>';
         }
         cb_ui_list($list);
         if ($meta('_fitout_final_result') !== '') {
